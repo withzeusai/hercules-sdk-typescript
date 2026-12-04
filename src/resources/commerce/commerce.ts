@@ -94,7 +94,7 @@ export class Commerce extends APIResource {
   }
 
   /**
-   * Cancels a customer's subscription. By default, the subscription remains active until the end of the current billing period. Set cancellation_timing to 'immediate' to cancel immediately.
+   * Cancels a customer's subscription. By default, the subscription remains active until the end of the current billing period. Set cancellation_timing to 'immediate' to cancel immediately. Until it ends, update the subscription with cancel_at_period_end set to false to keep it.
    *
    * @param {CommerceCancelParams} body - The request body to send.
    * @param {RequestOptions} [options] - Options to apply to the request, such as headers and an abort signal.

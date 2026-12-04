@@ -126,7 +126,7 @@ const commerce = await client.commerce.checkout({
 
 ### Cancel Subscription
 
-Cancels a customer's subscription. By default, the subscription remains active until the end of the current billing period. Set cancellation_timing to 'immediate' to cancel immediately.
+Cancels a customer's subscription. By default, the subscription remains active until the end of the current billing period. Set cancellation_timing to 'immediate' to cancel immediately. Until it ends, update the subscription with cancel_at_period_end set to false to keep it.
 
 | Direction | Type |
 | --- | --- |
