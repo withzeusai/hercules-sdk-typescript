@@ -142,7 +142,7 @@ export interface PushNotificationSubscribeParams {
    * Deprecated: use native_device.
    * @deprecated
    */
-  nativeDevice?: PushNotificationSubscribeParams.NativeDevice | PushNotificationSubscribeParams.NativeDevice2;
+  nativeDevice?: PushNotificationSubscribeParams.UnionMember0 | PushNotificationSubscribeParams.UnionMember1;
 }
 
 export namespace PushNotificationSubscribeParams {
@@ -196,7 +196,7 @@ export namespace PushNotificationSubscribeParams {
     }
   }
 
-  export interface NativeDevice {
+  export interface UnionMember0 {
     /**
      * Native platform the device token was issued for
      */
@@ -208,7 +208,7 @@ export namespace PushNotificationSubscribeParams {
     token: string;
   }
 
-  export interface NativeDevice2 {
+  export interface UnionMember1 {
     /**
      * Native platform the device token was issued for
      */

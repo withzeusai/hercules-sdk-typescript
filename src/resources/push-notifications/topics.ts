@@ -122,6 +122,7 @@ export interface TopicListParams extends CursorIDPageParams {
    * Deprecated: use visitor_id.
    * @minLength 1
    * @maxLength 255
+   * @deprecated
    */
   visitorId?: string;
 }
