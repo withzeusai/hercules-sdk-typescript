@@ -69,6 +69,16 @@ jobs:
           fi
           title_version="${BASH_REMATCH[1]}"
           manifest_version="$(jq -r '.["."]' .release-please-manifest.json)"
+          # Prerelease channel: a stable version must never be released.
+          if [[ ! "$title_version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)-[0-9A-Za-z.-]+(\+[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::$title_version is a stable version, but this repository releases on the next prerelease channel. Retitle the release PR with a prerelease version such as release: X.Y.Z-next.N."
+            exit 1
+          fi
+          if [[ ! "$manifest_version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)-[0-9A-Za-z.-]+(\+[0-9A-Za-z.-]+)?$ ]]; then
+            [[ "$manifest_version" =~ ^[0-9A-Za-z.+-]+$ ]] || manifest_version="an unreadable version"
+            echo "::error::The release PR is versioned $manifest_version, a stable version, but this repository releases on the next prerelease channel. Wait for it to be re-rendered at $title_version; that push runs this check again."
+            exit 1
+          fi
           if [[ "$title_version" == "$manifest_version" ]]; then
             echo "Release PR title and committed version agree on $title_version."
             exit 0
