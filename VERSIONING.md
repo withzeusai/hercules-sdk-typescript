@@ -8,9 +8,9 @@ This SDK is configured with the `manual` versioning policy.
 
 ## Branches and releases
 
-This repository follows a three-branch flow, managed by the Scalar platform together
-with the generated workflows (which need only the default `GITHUB_TOKEN` — no extra
-token required):
+This repository follows a three-branch flow, managed by the Scalar platform (through the
+Scalar GitHub app) together with the generated workflows (which need only the default
+`GITHUB_TOKEN` — no extra token required):
 
 - **`scalar-generated`** — pristine generator output. Pushed by the Scalar platform; do
   not commit here.
@@ -23,9 +23,11 @@ token required):
 
 Release PRs are opened by the Scalar platform from `scalar-next` against the default
 branch — so the PR diff shows the full pending release — and are versioned from
-[Conventional Commits](https://www.conventionalcommits.org). Merging a release PR tags the
-release, publishes it, and syncs the version bump and changelog back to `scalar-next`.
-Pre-1.0, breaking changes bump the minor version.
+[Conventional Commits](https://www.conventionalcommits.org). When a release PR merges, the
+Scalar platform creates the release tag and GitHub Release with the Scalar GitHub app and
+merges the version bump and changelog back into `scalar-next`; publishing that GitHub
+Release starts the release workflow, which publishes it. Pre-1.0, breaking changes bump the
+minor version.
 
 ### Choosing an exact version
 
@@ -51,6 +53,39 @@ The git-native equivalent, if you would rather not touch the PR: push an empty c
 git commit --allow-empty -m "chore: release 1.0.0" -m "Release-As: 1.0.0"
 ```
 
+### Prerelease channel
+
+This SDK releases on the `next` prerelease channel: every release is a prerelease version such as
+`1.2.0-next.1`, which no package registry or module proxy treats as its stable line.
+A stable version is refused at every point it could be released:
+
+- the `Release PR version` check fails a release PR titled or versioned with one (make it a required status
+  check so such a PR cannot be merged);
+- the Scalar platform does not cut a tag or GitHub Release for it, and comments on the pull request;
+- the release workflow fails, instead of publishing, on a stable release the platform cut before
+  it refused them;
+- publishing stops before anything is built or uploaded.
+
+So an exact version you choose must be a prerelease too (`release: 1.2.0-next.1`). To release
+on the stable line, remove `prereleaseType` from the SDK config first and regenerate. Setting
+`prerelease` to `false` in `release-please-config.json` by hand is not enough: the platform then
+cuts a stable release, but the workflows generated for the channel still refuse to publish it.
+
+If a release PR with a stable version is merged anyway, nothing is tagged or published, and the
+platform keeps refusing that pull request until you remove its `autorelease: pending` label. Then
+title the next release PR with a prerelease version (`release: 2.0.0-next.1`): a stable version
+set by a `Release-As` commit on `scalar-next` or in `.release-please-manifest.json` otherwise carries
+into the next release PR.
+
+A stable tag that reaches the repository anyway, pushed by hand for example, publishes nothing
+here, but Go, Swift and Packagist take the tag alone as a release. Delete it and its GitHub
+Release at once (on Packagist, also delete the version it listed). A Go version anyone fetched
+before you deleted the tag stays in the Go module proxy, and `go get` prefers it to every
+prerelease as `@latest`. Withdrawing it takes a `retract` directive, which Go reads only from a
+stable release higher than the version it withdraws, so that one release has to be made with
+`prereleaseType` removed; see "Retracting a module version" in the Go modules reference before
+you plan it.
+
 ### When a release PR does not merge cleanly
 
 Nothing is ever force-pushed automatically: a release PR that conflicts with the default
@@ -71,9 +106,21 @@ different fixes:
 ### Repository prerequisites
 
 - Branch protection on `scalar-next` and the default branch must allow the Scalar
-  platform and the `github-actions` bot to push (or be left unprotected); the default
-  branch only ever advances by merging release PRs, and `scalar-next` receives each
-  released state back from the release workflow.
+  platform to push (or be left unprotected); the default branch only ever advances by
+  merging release PRs, and `scalar-next` receives each released state back from the
+  Scalar platform.
+- **If a ruleset restricts creating tags** (a `v*` tag rule with "Restrict creations", for
+  example), **add the Scalar GitHub app to that ruleset's bypass list.** The Scalar
+  platform creates every release tag with the app, and a ruleset that blocks it holds the
+  release back: the release PR stays merged, but no tag, GitHub Release, or publish
+  follows. Once the app is allowed through, the platform cuts the release on the next push
+  to `scalar-next` or the default branch.
+- **The release workflow runs at the release tag.** A GitHub environment the publish job
+  uses has to admit `v*` tags: "Protected branches only" never admits a tag, so choose
+  "Selected branches and tags" and add a `v*` tag rule. And a published release starts every
+  workflow in the tagged commit that runs on `release` or on a tag push, so remove any such
+  workflow left over from a previous release setup, or it publishes each release a second
+  time.
 - **`scalar-next` must not enable "Require linear history."** The Scalar platform merges each
   regeneration into it, and merges a resolved conflict back the same way; the release sync
   adds another merge whenever a release PR is squash- or rebase-merged. That setting rejects
@@ -82,9 +129,9 @@ different fixes:
   permissions and never create pull requests.
 - If this package publishes through OIDC trusted publishing (for example PyPI or npm),
   register the trusted publisher on the registry against the **`release-please.yml`**
-  workflow filename. Merging a release PR publishes from the `publish` job inside that
-  same workflow run (checked out at the released tag), so the automated path's OIDC
-  claims name that file — and, because nothing is dispatched, releasing works from any
+  workflow filename. Each release publishes from the `publish` job inside that workflow,
+  which runs at the release tag, so the automated path's OIDC claims name that file —
+  and, because nothing is dispatched, releasing works from any
   release branch, not only the repository default branch. `sdk-release.yml` exists for
   manual re-publishes at an existing tag; register it as an additional trusted publisher
   only if you use it. If the publish job is configured with a deployment environment,
