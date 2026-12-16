@@ -17,6 +17,8 @@ The REST API documentation can be found on [docs-cloud.hercules.app](https://doc
 - [Request Options](#request-options)
 - [Retries and Timeouts](#retries-and-timeouts)
 - [Pagination](#pagination)
+- [Raw responses](#raw-responses)
+- [Undocumented requests](#undocumented-requests)
 - [Helpers](#helpers)
 - [Logging](#logging)
 - [Requirements](#requirements)
@@ -84,7 +86,7 @@ try {
 }
 ```
 
-Documented error statuses: `400`, `402`, `403`, `404`, `409`, `422`, `503`.
+Documented error statuses: `400`, `401`, `402`, `403`, `404`, `409`, `422`, `503`.
 
 <br />
 
@@ -113,8 +115,8 @@ const client = new Hercules({
 | `defaultQuery` | `Record<string, string \| undefined>` | - | Query parameters sent with every request. |
 | `fetchOptions` | `RequestInit` | - | Additional fetch options sent with every request. |
 | `fetch` | `Fetch` | - | Custom fetch implementation. |
-| `logLevel` | `"off" \| "error" \| "warn" \| "info" \| "debug" \| null` | `process.env["HERCULES_LOG"]` | Controls request and retry debug logging. |
-| `logger` | `Logger \| null` | `console` | Custom logger implementation. |
+| `logLevel` | `"off" \| "error" \| "warn" \| "info" \| "debug"` | `process.env["HERCULES_LOG"] ?? "warn"` | Controls request and retry debug logging. `"off"` turns logging off. |
+| `logger` | `Logger` | `console` | Custom logger implementation. |
 
 <br />
 
@@ -170,9 +172,38 @@ while (true) {
 
 <br />
 
+## Raw responses
+
+Chain `.withResponse()` onto a call to get the parsed value together with the fetch `Response` it came from:
+
+```ts
+const { data: customer, response: httpResponse } = await client.commerce.customers
+  .get('REPLACE_ME')
+  .withResponse();
+console.log(httpResponse.status, httpResponse.headers);
+```
+
+`.asResponse()` returns the `Response` without reading its body, so you can read it yourself, for example as a stream. The request timeout stops applying once it resolves, so a slow body is read at your own pace.
+
+<br />
+
+## Undocumented requests
+
+For an endpoint the SDK has no method for, call the client’s `get`, `post`, `put`, `patch` or `delete` with a path relative to the base URL and a request options object (`body`, `query`, `headers` and the rest). These calls go through the client’s authentication, retries and timeouts:
+
+```ts
+const result = await client.post<{ id: string }>('/undocumented/endpoint', {
+  body: { name: 'value' },
+  query: { dry_run: true },
+});
+```
+
+The type argument names what the response body is parsed as; the SDK does not check it.
+
+<br />
+
 ## Helpers
 
-- Use `.withResponse()` on any request to inspect both parsed data and the raw `Response` object.
 - Every operation returns an `APIPromise`, so you can `await` it directly or chain `.withResponse()`.
 
 <br />
@@ -181,12 +212,13 @@ while (true) {
 
 - Set `logLevel: "debug"` to log request URLs, options, response status, response headers, and retry attempts.
 - Pass a custom `logger` to route logs into your own observability pipeline.
-- Set `logLevel: null` to disable environment-driven logging.
+- Set `logLevel: "off"` to turn logging off, whatever `HERCULES_LOG` says. Without `logLevel`, the client reads that environment variable, then defaults to `"warn"`.
 
 <br />
 
 ## Requirements
 
 - Node.js 20+, a modern browser, or any runtime with `fetch` support
+- TypeScript 5.8+ for type checking, with `moduleResolution` set to `node16` or `nodenext` (from CommonJS or ES modules) or `bundler`
 
 Powered by Scalar.
