@@ -186,7 +186,8 @@ export interface CouponCreateParams {
    */
   id?: string;
   /**
-   * Display name for the coupon (shown to customers)
+   * Display name for the coupon, shown to customers. At most 40 characters.
+   * @maxLength 40
    */
   name?: string;
   /**
@@ -232,8 +233,8 @@ export interface CouponCreateParams {
 
 export interface CouponUpdateParams {
   /**
-   * Display name for the coupon
-   * @maxLength 250
+   * Display name for the coupon, shown to customers. At most 40 characters.
+   * @maxLength 40
    */
   name?: string;
   /**
