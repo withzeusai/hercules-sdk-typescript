@@ -33,7 +33,7 @@ export class EmailResource extends APIResource {
   suppressions: SuppressionsAPI.Suppressions = new SuppressionsAPI.Suppressions(this._client);
 
   /**
-   * Sends a single email. The sender address must be a verified identity for this website. Optionally pass reply_to_email_id to thread a reply to a received email in this app and organization. Sender, recipients, subject, body, and attachments remain explicit; nothing is copied from the source. In-Reply-To and References are generated and cannot be supplied as custom headers (case-insensitive). References retains at most 20 valid, unique IDs and 870 characters, including the source Message-ID; malformed ancestors are omitted and oldest ancestry is trimmed. Without References, a single valid stored In-Reply-To is used as ancestry.
+   * Sends a single email. The sender address must be a verified identity for this website. Optionally pass reply_to_email_id to thread a reply to a received email in this app and organization. Sender, recipients, subject, body, and attachments remain explicit; nothing is copied from the source. In-Reply-To and References are generated and cannot be supplied as custom headers (case-insensitive). References retains at most 20 valid, unique IDs and 870 characters, including the source Message-ID; malformed ancestors are omitted and oldest ancestry is trimmed. Without References, a single valid stored In-Reply-To is used as ancestry. Send an Idempotency-Key header to make a retry safe: the same key from the same app within 24 hours sends the email once and answers with the first response, marked Idempotent-Replayed.
    *
    * @param {EmailSendParams} body - The request body to send.
    * @param {RequestOptions} [options] - Options to apply to the request, such as headers and an abort signal.
@@ -142,7 +142,7 @@ export interface Attachment {
    */
   filename: string;
   /**
-   * The Base64-encoded content of the attachment. Max 40MB total per email.
+   * The Base64-encoded content of the attachment, without a data URL prefix. Line breaks and spaces are allowed. Max 40MB total per email.
    */
   content: string;
   /**

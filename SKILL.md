@@ -75,8 +75,9 @@ try {
 ## Requirements
 
 - Node.js 20+, a modern browser, or any runtime with `fetch` support
+- TypeScript 5.8+ for type checking, with `moduleResolution` set to `node16` or `nodenext` (from CommonJS or ES modules) or `bundler`
 
 ## Reference files
 
-- [README.md](./README.md) — full feature tour: client options, request options, retries and timeouts, logging.
+- [README.md](./README.md) — full feature tour: client options, request options, retries and timeouts, raw responses, undocumented requests, logging.
 - [api.md](./api.md) — complete catalogue of every operation with request and response types.
