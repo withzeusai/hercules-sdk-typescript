@@ -142,7 +142,7 @@ export interface Attachment {
    */
   filename: string;
   /**
-   * The Base64-encoded content of the attachment. Max 40MB total per email.
+   * The Base64-encoded content of the attachment, without a data URL prefix. Line breaks and spaces are allowed. Max 40MB total per email.
    */
   content: string;
   /**
